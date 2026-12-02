@@ -1053,26 +1053,26 @@ export default function AVNPartnerPortal() {
           <button
             type="button"
             onClick={() => openPartnerOrderPage("shop", "All")}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-semibold transition ${
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-lg font-black transition ${
               activePartnerType === "shop" && selectedCategory === "All"
                 ? "bg-cyan-500/20 text-cyan-200 border border-cyan-500/50"
                 : "text-slate-200 hover:bg-slate-800"
             }`}
           >
-            <Store className="w-4 h-4 shrink-0 text-cyan-400" />
+            <Store className="w-8 h-8 shrink-0 text-cyan-400" />
             <span>Retail Shop (Full List)</span>
           </button>
 
           <button
             type="button"
             onClick={() => openPartnerOrderPage("mandap", "All")}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-semibold transition ${
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-lg font-black transition ${
               activePartnerType === "mandap" && selectedCategory === "All"
                 ? "bg-amber-500/20 text-amber-200 border border-amber-500/50"
                 : "text-slate-200 hover:bg-slate-800"
             }`}
           >
-            <Sparkles className="w-4 h-4 shrink-0 text-amber-400" />
+            <Sparkles className="w-8 h-8 shrink-0 text-amber-400" />
             <span>Mandap / Event (Bulk)</span>
           </button>
 
@@ -1204,7 +1204,7 @@ export default function AVNPartnerPortal() {
       {/* SCREEN 1: FIRST PAGE (Partner ID + Banner + Custom Address + Cards)   */}
       {/* ===================================================================== */}
       {activePartnerType === null ? (
-        <main className="max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4  sm:  sm: flex-1 flex flex-col justify-between pt-2 pb-3 gap-2.5">
+        <main className="flex-1 flex flex-col justify-between gap-3 py-2.5 max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4  sm:  sm: flex-1 flex flex-col justify-between   ">
           {/* Active Partner ID Strip */}
           {partnerProfile && (
             <section className="bg-[#f8f9fc] text-[#1e1b4b] border border-[#d6b382] rounded-2xl px-2.5 sm:px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2.5">
@@ -1216,7 +1216,7 @@ export default function AVNPartnerPortal() {
                   <span className="text-sm sm:text-base font-black text-[#1e1b4b] truncate">
                     {partnerProfile.name}
                   </span>
-                  <span className="text-xs font-extrabold text-emerald-900">
+                  <span className="text-base font-extrabold text-emerald-900">
                     • +91 {partnerProfile.phone}
                   </span>
                 </div>
@@ -1313,10 +1313,10 @@ export default function AVNPartnerPortal() {
                   </span>
 
                   <div className="w-full flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-cyan-300">
-                      <Store className="w-4 h-4 shrink-0 text-cyan-400" /> Retail Shop
+                    <span className="flex items-center gap-1.5 text-xs sm:text-lg font-black text-cyan-300">
+                      <Store className="w-8 h-8 shrink-0 text-cyan-400" /> Retail Shop
                     </span>
-                    <ChevronRight className="w-4 h-4 text-red-400 group-hover:translate-x-1 transition-transform" />
+                    <ChevronRight className="w-8 h-8 text-red-400 group-hover:translate-x-1 transition-transform" />
                   </div>
                   <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight">
                     Complete catalogue (Bricks, Cups, Cones, Kulfi, Candy)
@@ -1333,10 +1333,10 @@ export default function AVNPartnerPortal() {
                   </span>
 
                   <div className="w-full flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-amber-300">
-                      <Sparkles className="w-4 h-4 shrink-0 text-amber-400" /> Mandap / Event
+                    <span className="flex items-center gap-1.5 text-xs sm:text-lg font-black text-amber-300">
+                      <Sparkles className="w-8 h-8 shrink-0 text-amber-400" /> Mandap / Event
                     </span>
-                    <ChevronRight className="w-4 h-4 text-red-400 group-hover:translate-x-1 transition-transform" />
+                    <ChevronRight className="w-8 h-8 text-red-400 group-hover:translate-x-1 transition-transform" />
                   </div>
                   <span className="text-[10px] sm:text-[11px] text-slate-200 leading-tight">
                     Bulk Party Bricks, Tubs &amp; Ice Cream Cakes
@@ -1350,20 +1350,20 @@ export default function AVNPartnerPortal() {
         /* ===================================================================== */
         /* SCREEN 2: DEDICATED ORDER PAGE (Retail Shop YA Mandap / Event)        */
         /* ===================================================================== */
-        <main className="max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4  sm: flex-1 flex flex-col justify-between pt-2 pb-3 gap-2.5">
+        <main className="flex-1 flex flex-col justify-between gap-3 py-2.5 max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4  sm: flex-1 flex flex-col justify-between   ">
           {/* Top Navigation & Active Order Mode Bar */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="min-h-[145px] flex flex-col justify-between bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 sm:p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2.5">
             <button
               type="button"
               onClick={goBackToHome}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-bold transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-lg font-black transition"
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
 
             <div className="flex items-center gap-2 flex-wrap">
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-lg font-black border ${
                   activePartnerType === "mandap"
                     ? "bg-amber-500/15 border-amber-500 text-amber-300"
                     : "bg-cyan-500/15 border-cyan-500 text-cyan-300"
@@ -1371,11 +1371,11 @@ export default function AVNPartnerPortal() {
               >
                 {activePartnerType === "mandap" ? (
                   <>
-                    <Sparkles className="w-4 h-4" /> Mandap / Event Order
+                    <Sparkles className="w-8 h-8" /> Mandap / Event Order
                   </>
                 ) : (
                   <>
-                    <Store className="w-4 h-4" /> Retail Shop Order
+                    <Store className="w-8 h-8" /> Retail Shop Order
                   </>
                 )}
               </span>
@@ -1579,7 +1579,7 @@ export default function AVNPartnerPortal() {
       {/* Order Confirmation Modal (Shows Partner Name, Phone & Custom Address for Bill) */}
       {orderPlaced && activePartnerType && partnerProfile && (
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 sm:p-6 max-w-lg w-full w-full space-y-4">
+          <div className="min-h-[145px] flex flex-col justify-between bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-5 sm:p-4 sm:p-5 sm:p-4 sm:p-5 sm:p-4 sm:p-5 max-w-lg w-full w-full space-y-4">
             <div className="text-center space-y-1.5">
               <CheckCircle2 className="w-11 h-11 text-emerald-400 mx-auto" />
               <h3 className="text-lg sm:text-xl font-bold text-white">
