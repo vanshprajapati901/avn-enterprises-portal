@@ -856,22 +856,22 @@ export default function AVNPartnerPortal() {
       {/* ===================================================================== */}
       {profileChecked && (!partnerProfile || isEditingProfile) && (
         <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-[#fbf1df] text-[#3b1508] border-2 border-[#d6b382] rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl space-y-5 my-auto">
+          <div className="bg-[#f8f9fc] text-[#1e1b4b] border-2 border-[#d6b382] rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl space-y-5 my-auto">
             {/* Brand Header */}
             <div className="flex items-start justify-between gap-2 border-b border-[#e5cca2] pb-3.5">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="bg-[#7c2d12] text-[#fff8ef] font-black px-2.5 py-0.5 rounded text-xs">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-gradient-to-r from-[#ff4b4b] to-[#ff7b39] text-white font-black text-xs tracking-wide shadow-sm">
                     AVN
                   </span>
                   <span className="text-xs font-extrabold uppercase tracking-wider text-red-700">
                     Namaste India • Meerut
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#3b1508] mt-1">
+                <h2 className="text-xl sm:text-2xl font-black text-[#1e1b4b] mt-1">
                   {partnerProfile ? "Apni Partner ID Update Karein" : "Apni Partner ID Banayein"}
                 </h2>
-                <p className="text-xs text-[#6e3b24] mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Order aur PDF Bill ke liye apna Name, Phone Number aur apna Address khud likhein.
                 </p>
               </div>
@@ -880,7 +880,7 @@ export default function AVNPartnerPortal() {
                 <button
                   type="button"
                   onClick={() => setIsEditingProfile(false)}
-                  className="p-1.5 rounded-full hover:bg-[#ecd7b4] text-[#4b1e0e]"
+                  className="p-1.5 rounded-full hover:bg-[#ecd7b4] text-[#1e1b4b]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -890,7 +890,7 @@ export default function AVNPartnerPortal() {
             <form onSubmit={handleSavePartnerProfile} className="space-y-3.5">
               {/* Name */}
               <div>
-                <label className="text-xs font-extrabold text-[#4b1e0e] block mb-1">
+                <label className="text-xs font-extrabold text-[#1e1b4b] block mb-1">
                   Dukaan / Mandap / Customer Name *
                 </label>
                 <input
@@ -899,17 +899,17 @@ export default function AVNPartnerPortal() {
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   placeholder="Apna ya Shop / Mandap ka naam likhein"
-                  className="w-full bg-[#fffaf0] border border-[#cfa872] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#3b1508] focus:outline-none focus:border-[#7c2d12]"
+                  className="w-full bg-[#fffaf0] border border-[#cfa872] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#1e1b4b] focus:outline-none focus:border-purple-300/80"
                 />
               </div>
 
               {/* Phone Number */}
               <div>
-                <label className="text-xs font-extrabold text-[#4b1e0e] block mb-1">
+                <label className="text-xs font-extrabold text-[#1e1b4b] block mb-1">
                   Mobile / WhatsApp Number (10 Digits) *
                 </label>
-                <div className="flex items-center bg-[#fffaf0] border border-[#cfa872] rounded-xl overflow-hidden focus-within:border-[#7c2d12]">
-                  <span className="px-3 py-2.5 bg-[#f0dcba] text-xs font-extrabold text-[#4b1e0e] border-r border-[#cfa872]">
+                <div className="flex items-center rounded-xl border-2 border-amber-400 bg-white overflow-hidden">
+                  <span className="px-3.5 py-3 bg-gradient-to-r from-[#f43f5e] to-[#f97316] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
                     +91
                   </span>
                   <input
@@ -928,13 +928,13 @@ export default function AVNPartnerPortal() {
               {/* Custom Self-Typed Delivery Address (No Dropdown) */}
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <label className="text-xs font-extrabold text-[#4b1e0e]">
+                  <label className="text-xs font-extrabold text-[#1e1b4b]">
                     Apna Delivery Address Khud Dalen (Bill Mein Print Hoga) *
                   </label>
                   <button
                     type="button"
                     onClick={handleDetectGpsForModal}
-                    className="text-[11px] font-extrabold text-emerald-800 hover:underline flex items-center gap-0.5 shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-bold text-xs shadow-sm cursor-pointer"
                   >
                     <MapPin className="w-3 h-3" /> Use GPS
                   </button>
@@ -946,7 +946,7 @@ export default function AVNPartnerPortal() {
                   value={regAddress}
                   onChange={(e) => handleAddressTextChange(e.target.value)}
                   placeholder="Apna poora address khud likhein (Gaon / Colony / Road / Landmark, e.g. Khirwa Jalalpur, Dabathwa, Sardhana, Modipuram, Kanker Khera, Meerut)"
-                  className="w-full bg-[#fffaf0] border border-[#cfa872] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#3b1508] focus:outline-none focus:border-[#7c2d12]"
+                  className="w-full bg-[#fffaf0] border border-[#cfa872] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#1e1b4b] focus:outline-none focus:border-purple-300/80"
                 />
 
                 {gpsStatus && (
@@ -964,7 +964,7 @@ export default function AVNPartnerPortal() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#4b1e0e] hover:bg-[#7c2d12] text-[#fff8ef] font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#ec4899] via-[#f43f5e] to-[#f59e0b] hover:opacity-95 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 cursor-pointer transition"
               >
                 <UserCheck className="w-4 h-4" />
                 {partnerProfile ? "Save Changes & Continue" : "ID Save Karein & Order Shuru Karein"}
@@ -993,7 +993,7 @@ export default function AVNPartnerPortal() {
         {/* Drawer Header */}
         <div className="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900/95">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="bg-[#7c2d12] text-[#fff8ef] font-black px-2 py-0.5 rounded text-xs shrink-0">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-gradient-to-r from-[#ff4b4b] to-[#ff7b39] text-white font-black text-xs tracking-wide shadow-sm">
               AVN
             </span>
             <span className="font-extrabold text-sm text-[#fbf1df] truncate">
@@ -1012,9 +1012,9 @@ export default function AVNPartnerPortal() {
 
         {/* Logged-in Partner ID Card inside Drawer */}
         {partnerProfile && (
-          <div className="mx-2.5 mt-3 p-3 rounded-2xl bg-[#fbf1df] text-[#3b1508] border border-[#d6b382] space-y-1.5">
+          <div className="mx-2.5 mt-3 p-3 rounded-2xl bg-[#f8f9fc] text-[#1e1b4b] border border-[#d6b382] space-y-1.5 shadow-[0_0_45px_-8px_rgba(34,211,238,0.45),0_0_65px_-12px_rgba(236,72,153,0.35)] ring-2 ring-purple-400/50">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7c2d12] flex items-center gap-1">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1">
                 <UserCheck className="w-3.5 h-3.5" /> Active Partner ID
               </span>
               <button
@@ -1029,7 +1029,7 @@ export default function AVNPartnerPortal() {
             <p className="text-[11px] font-bold text-emerald-900 flex items-center gap-1">
               <Phone className="w-3 h-3" /> +91 {partnerProfile.phone}
             </p>
-            <p className="text-[11px] text-[#6e3b24] line-clamp-2 leading-snug">
+            <p className="text-[11px] text-slate-600 line-clamp-2 leading-snug">
               {finalBillAddress}
             </p>
           </div>
@@ -1109,7 +1109,7 @@ export default function AVNPartnerPortal() {
                     onClick={() => handleSelectCategoryFromDrawer(cat)}
                     className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-full text-left transition ${
                       isSelected
-                        ? "bg-[#fbf1df] text-[#3b1508] font-extrabold shadow"
+                        ? "bg-[#f8f9fc] text-[#1e1b4b] font-extrabold shadow"
                         : "text-slate-200 hover:bg-slate-800 font-medium"
                     }`}
                   >
@@ -1117,7 +1117,7 @@ export default function AVNPartnerPortal() {
                       <span
                         className={`w-7 h-7 rounded-full border flex items-center justify-center text-xs font-black shrink-0 ${
                           isSelected
-                            ? "bg-[#4b1e0e] text-[#fff8ef] border-[#4b1e0e]"
+                            ? "bg-[#070612] text-[#fff8ef] border-purple-300/80"
                             : `${badge.bg} ${badge.text}`
                         }`}
                       >
@@ -1129,7 +1129,7 @@ export default function AVNPartnerPortal() {
                     <span
                       className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                         isSelected
-                          ? "bg-[#4b1e0e]/15 text-[#4b1e0e]"
+                          ? "bg-[#070612]/15 text-[#1e1b4b]"
                           : "bg-slate-800 text-slate-400"
                       }`}
                     >
@@ -1167,7 +1167,7 @@ export default function AVNPartnerPortal() {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Open Categories Menu"
-            className="relative shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#fbf1df] hover:bg-[#f2e1c2] text-[#4b1e0e] border-2 border-red-500 hover:border-red-400 flex items-center justify-center transition active:scale-95 cursor-pointer animate-menu-red-pop"
+            className="relative shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#f8f9fc] hover:bg-[#f2e1c2] text-[#1e1b4b] border-2 border-red-500 hover:border-red-400 flex items-center justify-center transition active:scale-95 cursor-pointer animate-menu-red-pop"
           >
             <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-85" />
@@ -1178,20 +1178,20 @@ export default function AVNPartnerPortal() {
 
           <div
             onClick={activePartnerType ? goBackToHome : undefined}
-            className={`bg-[#fbf1df] text-[#4b1e0e] border border-[#e6cfa8] rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 shadow-md animate-header-updown min-w-0 flex-1 ${
+            className={`bg-[#f8f9fc] text-[#1e1b4b] border border-purple-300/80 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 shadow-md animate-header-updown min-w-0 flex-1 ${
               activePartnerType ? "cursor-pointer" : ""
             }`}
           >
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="bg-[#7c2d12] text-[#fff8ef] font-black px-2 py-0.5 rounded text-xs sm:text-sm shrink-0">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-gradient-to-r from-[#ff4b4b] to-[#ff7b39] text-white font-black text-xs tracking-wide shadow-sm">
                 AVN
               </span>
-              <h1 className="text-sm sm:text-xl font-extrabold tracking-tight text-[#3b1508] truncate">
+              <h1 className="text-sm sm:text-xl font-extrabold tracking-tight text-[#1e1b4b] truncate">
                 AVN ENTERPRISES
               </h1>
             </div>
-            <p className="text-[10px] sm:text-xs font-semibold text-[#6e3b24] mt-0.5 flex items-center gap-1 truncate">
-              <Building2 className="w-3 h-3 text-[#7c2d12] shrink-0" />
+            <p className="text-[10px] sm:text-xs font-semibold text-slate-600 mt-0.5 flex items-center gap-1 truncate">
+              <Building2 className="w-3 h-3 text-slate-600 shrink-0" />
               <span className="truncate">{AVN_BASE.name}</span>
             </p>
           </div>
@@ -1207,20 +1207,20 @@ export default function AVNPartnerPortal() {
         <main className="max-w-5xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
           {/* Active Partner ID Strip */}
           {partnerProfile && (
-            <section className="bg-[#fbf1df] text-[#3b1508] border border-[#d6b382] rounded-2xl px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2.5">
+            <section className="bg-[#f8f9fc] text-[#1e1b4b] border border-[#d6b382] rounded-2xl px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2.5">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-emerald-700 text-white px-2 py-0.5 rounded-full">
                     <UserCheck className="w-3 h-3" /> Partner ID
                   </span>
-                  <span className="text-sm sm:text-base font-black text-[#3b1508] truncate">
+                  <span className="text-sm sm:text-base font-black text-[#1e1b4b] truncate">
                     {partnerProfile.name}
                   </span>
                   <span className="text-xs font-extrabold text-emerald-900">
                     • +91 {partnerProfile.phone}
                   </span>
                 </div>
-                <p className="text-xs text-[#6e3b24] mt-0.5 truncate">
+                <p className="text-xs text-slate-600 mt-0.5 truncate">
                   📍 {finalBillAddress}
                 </p>
               </div>
@@ -1228,7 +1228,7 @@ export default function AVNPartnerPortal() {
               <button
                 type="button"
                 onClick={openEditProfileModal}
-                className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#4b1e0e] hover:bg-[#7c2d12] text-[#fff8ef] text-xs font-bold transition cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#070612] hover:bg-[#7c2d12] text-[#fff8ef] text-xs font-bold transition cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" /> Edit ID
               </button>
@@ -1236,7 +1236,7 @@ export default function AVNPartnerPortal() {
           )}
 
           {/* Animated Namaste India Banner */}
-          <section className="relative overflow-hidden rounded-2xl border border-red-500/30 bg-[#fbf1df] text-[#4b1e0e] shadow-xl p-4 sm:p-7">
+          <section className="relative overflow-hidden rounded-2xl border border-red-500/30 bg-[#f8f9fc] text-[#1e1b4b] shadow-xl p-4 sm:p-7 shadow-[0_0_45px_-8px_rgba(34,211,238,0.45),0_0_65px_-12px_rgba(236,72,153,0.35)] ring-2 ring-purple-400/50">
             <div className="relative min-h-[180px] sm:min-h-[240px] flex flex-col items-center justify-center text-center">
               <div className="hidden sm:flex items-center justify-center w-14 h-14 rounded-full bg-amber-100 border-2 border-amber-300 shadow absolute left-5 top-6 animate-scoop-float">
                 <span className="text-2xl">🥜</span>
@@ -1271,7 +1271,7 @@ export default function AVNPartnerPortal() {
                 </div>
                 <div className="flex flex-col items-center animate-scoop-float">
                   <span className="text-xl sm:text-3xl">🍦</span>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-amber-800">Butterscotch</span>
+                  <span className="text-[9px] sm:text-[10px] font-bold text-slate-600">Butterscotch</span>
                 </div>
               </div>
             </div>
@@ -1384,7 +1384,7 @@ export default function AVNPartnerPortal() {
                 <button
                   type="button"
                   onClick={openEditProfileModal}
-                  className="text-[11px] sm:text-xs bg-[#fbf1df] text-[#3b1508] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5"
+                  className="text-[11px] sm:text-xs bg-[#f8f9fc] text-[#1e1b4b] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5"
                 >
                   <UserCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <span className="truncate max-w-[140px] sm:max-w-[220px]">
@@ -1432,7 +1432,7 @@ export default function AVNPartnerPortal() {
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
                   placeholder="Search flavour or pack..."
-                  className="w-full bg-[#fbf1df] text-[#3b1508] placeholder:text-[#8c5a42] border border-[#dfc192] rounded-xl pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:border-[#7c2d12]"
+                  className="w-full bg-[#f8f9fc] text-[#1e1b4b] placeholder:text-[#8c5a42] border border-[#dfc192] rounded-xl pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:border-purple-300/80"
                 />
               </div>
             </div>
@@ -1443,7 +1443,7 @@ export default function AVNPartnerPortal() {
                 <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold shrink-0">
                   Showing:
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#fbf1df] text-[#4b1e0e] text-xs font-extrabold truncate">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#f8f9fc] text-[#1e1b4b] text-xs font-extrabold truncate">
                   {selectedCategory}
                 </span>
               </div>
@@ -1451,7 +1451,7 @@ export default function AVNPartnerPortal() {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4b1e0e] hover:bg-[#7c2d12] text-[#fff8ef] text-xs font-bold transition cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#070612] hover:bg-[#7c2d12] text-[#fff8ef] text-xs font-bold transition cursor-pointer"
               >
                 <Menu className="w-3.5 h-3.5" /> Change Category
               </button>
@@ -1460,7 +1460,7 @@ export default function AVNPartnerPortal() {
             {/* Product Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-1">
               {visibleProducts.length === 0 ? (
-                <div className="col-span-full bg-[#fbf1df] text-[#4b1e0e] border border-[#e6cfa8] rounded-2xl p-6 text-center text-xs sm:text-sm font-semibold">
+                <div className="col-span-full bg-[#f8f9fc] text-[#1e1b4b] border border-purple-300/80 rounded-2xl p-6 text-center text-xs sm:text-sm font-semibold">
                   Is search/category mein koi item nahi mila.
                 </div>
               ) : (
@@ -1474,7 +1474,7 @@ export default function AVNPartnerPortal() {
                   return (
                     <div
                       key={product.id}
-                      className="bg-[#fbf1df] text-[#4b1e0e] border border-[#e6cfa8] hover:border-[#7c2d12] shadow-md rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between transition"
+                      className="bg-[#f8f9fc] text-[#1e1b4b] border border-purple-300/80 hover:border-purple-300/80 shadow-md rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between transition"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 text-[11px] mb-1.5">
@@ -1485,21 +1485,21 @@ export default function AVNPartnerPortal() {
                             {marginPercent}% Margin
                           </span>
                         </div>
-                        <h3 className="font-bold text-[#3b1508] text-sm sm:text-base leading-snug">
+                        <h3 className="font-bold text-[#1e1b4b] text-sm sm:text-base leading-snug">
                           {product.name}
                         </h3>
-                        <p className="text-[11px] sm:text-xs text-[#6e3b24] mt-0.5">
+                        <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                           {product.unit}
                         </p>
 
                         <div className="mt-2.5 pt-2.5 border-t border-[#e5cca2] flex items-baseline justify-between gap-2">
                           <div>
-                            <span className="text-base sm:text-lg font-extrabold text-[#4b1e0e]">
+                            <span className="text-base sm:text-lg font-extrabold text-[#1e1b4b]">
                               ₹{boxPrice}
                             </span>
                             <span className="text-[11px] text-[#7c4a32] ml-1">/ Lot</span>
                           </div>
-                          <span className="text-[11px] sm:text-xs font-semibold text-[#6e3b24]">
+                          <span className="text-[11px] sm:text-xs font-semibold text-slate-600">
                             MRP: ₹{product.mrp}
                           </span>
                         </div>
@@ -1510,26 +1510,26 @@ export default function AVNPartnerPortal() {
                           <button
                             type="button"
                             onClick={() => updateQty(product.id, 1)}
-                            className="w-full py-2.5 rounded-xl bg-[#4b1e0e] hover:bg-[#7c2d12] text-[#fff8ef] font-semibold text-xs sm:text-sm transition shadow-xs"
+                            className="w-full py-2.5 rounded-xl bg-[#070612] hover:bg-[#7c2d12] text-[#fff8ef] font-semibold text-xs sm:text-sm transition shadow-xs"
                           >
                             + Add Lot
                           </button>
                         ) : (
-                          <div className="flex items-center justify-between bg-[#fff8ef] border border-[#8c4a27] rounded-xl p-1 text-[#3b1508]">
+                          <div className="flex items-center justify-between bg-[#f8f9fc] border border-[#8c4a27] rounded-xl p-1 text-[#1e1b4b]">
                             <button
                               type="button"
                               onClick={() => updateQty(product.id, -1)}
-                              className="p-2 rounded-lg bg-[#4b1e0e] hover:bg-[#7c2d12] text-[#fff8ef]"
+                              className="p-2 rounded-lg bg-[#070612] hover:bg-[#7c2d12] text-[#fff8ef]"
                             >
                               <Minus className="w-4 h-4" />
                             </button>
-                            <span className="font-bold text-xs sm:text-sm text-[#3b1508]">
+                            <span className="font-bold text-xs sm:text-sm text-[#1e1b4b]">
                               {qty} Lot
                             </span>
                             <button
                               type="button"
                               onClick={() => updateQty(product.id, 1)}
-                              className="p-2 rounded-lg bg-[#4b1e0e] hover:bg-[#7c2d12] text-[#fff8ef]"
+                              className="p-2 rounded-lg bg-[#070612] hover:bg-[#7c2d12] text-[#fff8ef]"
                             >
                               <Plus className="w-4 h-4" />
                             </button>
@@ -1566,7 +1566,7 @@ export default function AVNPartnerPortal() {
                 <button
                   type="button"
                   onClick={() => setOrderPlaced(true)}
-                  className="shrink-0 flex items-center gap-1.5 bg-[#4b1e0e] hover:bg-[#7c2d12] text-[#fff8ef] font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl transition shadow-lg"
+                  className="shrink-0 flex items-center gap-1.5 bg-[#070612] hover:bg-[#7c2d12] text-[#fff8ef] font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl transition shadow-lg"
                 >
                   <ShoppingCart className="w-4 h-4" /> Confirm Order
                 </button>
@@ -1594,15 +1594,15 @@ export default function AVNPartnerPortal() {
             </div>
 
             {/* Bill Customer Details Preview */}
-            <div className="bg-[#fbf1df] text-[#3b1508] border border-[#d6b382] rounded-xl p-3.5 text-left space-y-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#7c2d12]">
+            <div className="bg-[#f8f9fc] text-[#1e1b4b] border border-[#d6b382] rounded-xl p-3.5 text-left space-y-1">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
                 Bill Par Yeh Details Print Hongi:
               </p>
               <p className="text-sm font-black">{partnerProfile.name}</p>
               <p className="text-xs font-bold text-emerald-900">
                 📞 +91 {partnerProfile.phone}
               </p>
-              <p className="text-xs text-[#6e3b24]">📍 {finalBillAddress}</p>
+              <p className="text-xs text-slate-600">📍 {finalBillAddress}</p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -1618,7 +1618,7 @@ export default function AVNPartnerPortal() {
                 type="button"
                 disabled={sendingPdf}
                 onClick={handleDoneAndSendWhatsApp}
-                className="w-2/3 py-2.5 rounded-xl bg-[#4b1e0e] hover:bg-[#7c2d12] disabled:opacity-60 text-[#fff8ef] font-bold text-xs sm:text-sm transition"
+                className="w-2/3 py-2.5 rounded-xl bg-[#070612] hover:bg-[#7c2d12] disabled:opacity-60 text-[#fff8ef] font-bold text-xs sm:text-sm transition"
               >
                 {sendingPdf ? "Sending PDF..." : "Done & Send PDF"}
               </button>
