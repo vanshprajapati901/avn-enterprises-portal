@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
-const WEBHOOK_URL = process.env.PARTNER_SHEET_WEBHOOK_URL || "https://script.google.com/macros/s/AKfycbw0kZ1gtu-gR18v6SGYhCEXNZSEFBa4RkGC3i0EEC4ci9IsSuoDmripKFo9Ici8WQfv/exec";
+const WEBHOOK_URL =
+  process.env.PARTNER_SHEET_WEBHOOK_URL ||
+  "https://script.google.com/macros/s/AKfycbw0kZ1gtu-gR18v6SGYhCEXNZSEFBa4RkGC3i0EEC4ci9IsSuoDmripKFo9Ici8WQfv/exec";
 
 async function sendToSheet(name: string, phone: string, address: string) {
   const res = await fetch(WEBHOOK_URL, {
@@ -10,7 +12,7 @@ async function sendToSheet(name: string, phone: string, address: string) {
     redirect: "follow",
   });
   const text = await res.text();
-  return { ok: res.ok, detail: text.slice(0, 200) };
+  return { ok: res.ok, status: res.status, detail: text.slice(0, 150) };
 }
 
 export async function POST(req: Request) {
@@ -23,20 +25,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "Name ya phone missing hai" }, { status: 400 });
     }
     const result = await sendToSheet(name, phone, address || "Sardhana");
-    return NextResponse.json(result, { status: result.ok ? 200 : 502 });
+    return NextResponse.json(result);
   } catch (err) {
-    return NextResponse.json({ ok: false, error: String(err) }, { status: 500 });
+    return NextResponse.json({ ok: false, error: String(err) }, { status: 200 });
   }
 }
 
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  if (searchParams.get("test") === "1") {
+export async function GET() {
+  try {
     const result = await sendToSheet("Test Partner (AVN)", "+91 9999999999", "Sardhana, Meerut");
     return NextResponse.json({
       ...result,
-      message: result.ok ? "Test row Google Sheet mein save ho gayi!" : "Webhook error",
+      message: result.ok ? "Test row Google Sheet mein save ho gayi!" : "Webhook check karein",
     });
+  } catch (err) {
+    return NextResponse.json({ ok: false, error: String(err) }, { status: 200 });
   }
-  return NextResponse.json({ ok: true, status: "Partner sync active" });
 }

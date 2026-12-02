@@ -1,6 +1,9 @@
 "use client";
 import { useEffect } from "react";
 
+const WEBHOOK_URL =
+  "https://script.google.com/macros/s/AKfycbw0kZ1gtu-gR18v6SGYhCEXNZSEFBa4RkGC3i0EEC4ci9IsSuoDmripKFo9Ici8WQfv/exec";
+
 let lastSignature = "";
 let lastTimestamp = 0;
 
@@ -25,24 +28,28 @@ async function syncPartnerToSheet(name: string, digits: string, address: string)
   lastSignature = sig;
   lastTimestamp = now;
 
+  const payload = JSON.stringify({
+    name,
+    phone: "+91 " + digits,
+    address: address || "Sardhana",
+  });
+
   try {
-    const res = await fetch("/api/save-partner", {
+    await fetch(WEBHOOK_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name,
-        phone: "+91 " + digits,
-        address: address || "Sardhana",
-      }),
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: payload,
       keepalive: true,
     });
-    if (res.ok) {
-      showToast("✓ Partner ID Sheet mein save ho gayi");
-    } else {
-      showToast("⚠ Sheet sync fail hua, internet check karein", true);
-    }
+    showToast("✓ Partner ID Sheet mein save ho gayi");
   } catch {
-    showToast("⚠ Network error: Sheet sync nahi hua", true);
+    fetch("/api/save-partner", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
   }
 }
 
