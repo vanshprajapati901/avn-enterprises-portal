@@ -4,8 +4,10 @@ import { useEffect } from "react";
 const WEBHOOK_URL =
   "https://script.google.com/macros/s/AKfycbw0kZ1gtu-gR18v6SGYhCEXNZSEFBa4RkGC3i0EEC4ci9IsSuoDmripKFo9Ici8WQfv/exec";
 
-let lastSignature = "";
-let lastTimestamp = 0;
+let lastRegSig = "";
+let lastRegTime = 0;
+let lastOrderSig = "";
+let lastOrderTime = 0;
 
 function showToast(text: string, isError = false) {
   if (typeof document === "undefined") return;
@@ -21,36 +23,105 @@ function showToast(text: string, isError = false) {
   setTimeout(() => el.remove(), 4000);
 }
 
-async function syncPartnerToSheet(name: string, digits: string, address: string) {
-  const sig = `${name.toLowerCase()}|${digits}|${address.toLowerCase()}`;
-  const now = Date.now();
-  if (sig === lastSignature && now - lastTimestamp < 8000) return;
-  lastSignature = sig;
-  lastTimestamp = now;
+function getSavedPartner() {
+  let name = "";
+  let digits = "";
+  let address = "";
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      const val = localStorage.getItem(k) || "";
+      if (!val.trim().startsWith("{")) continue;
+      const obj = JSON.parse(val);
+      const rawPhone = String(obj.phone || obj.mobile || obj.partnerPhone || obj.whatsapp || obj.number || "");
+      const d = rawPhone.replace(/\D/g, "").slice(-10);
+      const n = String(obj.name || obj.partnerName || obj.shopName || obj.customerName || "").trim();
+      const a = String(obj.address || obj.deliveryAddress || obj.partnerAddress || obj.city || "").trim();
+      if (d.length === 10) {
+        digits = d;
+        if (n) name = n;
+        if (a) address = a;
+        break;
+      }
+    }
+  } catch {}
+  return { name, digits, address: address || "Sardhana" };
+}
 
-  const payload = JSON.stringify({
-    name,
-    phone: "'+91 " + digits,
-    address: address || "Sardhana",
-  });
+function extractRupeeAmount(text: string): number {
+  const matches = Array.from(text.matchAll(/(?:₹|rs\.?|inr|total[^0-9]{0,12})\s*([0-9][0-9,]*(?:\.[0-9]+)?)/gi));
+  let maxVal = 0;
+  for (const m of matches) {
+    const num = Number((m[1] || "").replace(/,/g, ""));
+    if (!isNaN(num) && num > maxVal && num < 10000000) maxVal = num;
+  }
+  return maxVal;
+}
 
+async function sendPayload(payload: Record<string, unknown>, toastMsg: string) {
+  const bodyStr = JSON.stringify(payload);
   try {
     await fetch(WEBHOOK_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: payload,
+      body: bodyStr,
       keepalive: true,
     });
-    showToast("✓ Partner ID Sheet mein save ho gayi");
+    showToast(toastMsg);
   } catch {
     fetch("/api/save-partner", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: payload,
+      body: bodyStr,
       keepalive: true,
     }).catch(() => {});
   }
+}
+
+async function syncRegister(name: string, digits: string, address: string) {
+  const sig = `${name.toLowerCase()}|${digits}|${address.toLowerCase()}`;
+  const now = Date.now();
+  if (sig === lastRegSig && now - lastRegTime < 8000) return;
+  lastRegSig = sig;
+  lastRegTime = now;
+
+  await sendPayload(
+    {
+      action: "register",
+      name,
+      phone: "'+91 " + digits,
+      address: address || "Sardhana",
+    },
+    "✓ Partner ID Sheet mein save ho gayi"
+  );
+}
+
+async function syncOrder(amount: number, overridePartner?: { name?: string; digits?: string; address?: string }) {
+  if (!amount || amount <= 0) return;
+  const saved = getSavedPartner();
+  const digits = overridePartner?.digits || saved.digits;
+  const name = overridePartner?.name || saved.name || "Customer";
+  const address = overridePartner?.address || saved.address || "Sardhana";
+  if (!digits || digits.length !== 10) return;
+
+  const sig = `${digits}|${amount}`;
+  const now = Date.now();
+  if (sig === lastOrderSig && now - lastOrderTime < 10000) return;
+  lastOrderSig = sig;
+  lastOrderTime = now;
+
+  await sendPayload(
+    {
+      action: "order",
+      name,
+      phone: "'+91 " + digits,
+      address,
+      orderAmount: amount,
+    },
+    `✓ ₹${amount.toLocaleString("en-IN")} Sheet mein add ho gaya`
+  );
 }
 
 export default function PartnerSheetSync() {
@@ -99,49 +170,49 @@ export default function PartnerSheetSync() {
           const rawAddr = obj.address || obj.deliveryAddress || obj.partnerAddress || obj.city || "";
           const digits = rawPhone.replace(/\D/g, "").slice(-10);
           if (rawName && digits.length === 10) {
-            syncPartnerToSheet(String(rawName).trim(), digits, String(rawAddr || "Sardhana").trim());
+            syncRegister(String(rawName).trim(), digits, String(rawAddr || "Sardhana").trim());
           }
         }
       } catch {}
     };
 
-    const extractFromScope = (scope: ParentNode) => {
-      const inputs = Array.from(scope.querySelectorAll("input")).filter(
-        (el) => !["hidden", "checkbox", "radio", "file"].includes(el.type) && getComputedStyle(el).display !== "none"
-      );
-      const textarea = Array.from(scope.querySelectorAll("textarea")).find(
-        (el) => getComputedStyle(el).display !== "none"
-      );
-
-      let name = "";
-      let digits = "";
-      let extraAddr = "";
-
-      for (const inp of inputs) {
-        const val = inp.value.trim();
-        if (!val) continue;
-        const ph = (inp.placeholder || "").toLowerCase();
-        const onlyDigits = val.replace(/\D/g, "");
+    const origFetch = window.fetch;
+    window.fetch = async function (...args: Parameters<typeof fetch>) {
+      try {
+        const reqUrl = typeof args[0] === "string" ? args[0] : (args[0] as Request)?.url || "";
+        const init = args[1];
         if (
-          ph.includes("10-digit") ||
-          ph.includes("mobile") ||
-          ph.includes("phone") ||
-          ph.includes("number") ||
-          inp.type === "tel" ||
-          (onlyDigits.length >= 10 && onlyDigits.length <= 13 && !/[a-zA-Z]/.test(val))
+          init?.method?.toUpperCase() === "POST" &&
+          !reqUrl.includes("save-partner") &&
+          !reqUrl.includes("script.google.com") &&
+          typeof init.body === "string" &&
+          init.body.trim().startsWith("{")
         ) {
-          digits = onlyDigits.slice(-10);
-        } else if (!name) {
-          name = val;
-        } else if (!extraAddr) {
-          extraAddr = val;
+          const bodyObj = JSON.parse(init.body);
+          const rawAmt =
+            Number(bodyObj.totalAmount ?? bodyObj.grandTotal ?? bodyObj.total ?? bodyObj.cartTotal ?? bodyObj.amount ?? 0);
+          let amount = !isNaN(rawAmt) && rawAmt > 0 ? rawAmt : 0;
+          if (!amount && Array.isArray(bodyObj.items)) {
+            amount = bodyObj.items.reduce(
+              (sum: number, it: Record<string, unknown>) =>
+                sum + Number(it.price || it.rate || 0) * Number(it.qty || it.quantity || 1),
+              0
+            );
+          }
+          if (!amount && typeof bodyObj.message === "string") {
+            amount = extractRupeeAmount(bodyObj.message);
+          }
+          if (amount > 0) {
+            const pDigits = String(bodyObj.phone || bodyObj.mobile || "").replace(/\D/g, "").slice(-10);
+            syncOrder(amount, {
+              name: bodyObj.name || bodyObj.customerName,
+              digits: pDigits.length === 10 ? pDigits : undefined,
+              address: bodyObj.address || bodyObj.deliveryAddress,
+            });
+          }
         }
-      }
-
-      const address = (textarea ? textarea.value.trim() : "") || extraAddr || "Sardhana";
-      if (name && digits.length === 10) {
-        syncPartnerToSheet(name, digits, address);
-      }
+      } catch {}
+      return origFetch.apply(this, args);
     };
 
     const handleCaptureClick = (e: MouseEvent) => {
@@ -149,24 +220,67 @@ export default function PartnerSheetSync() {
       const btn = target?.closest("button");
       if (!btn) return;
       const label = (btn.innerText || btn.textContent || "").toLowerCase();
-      if (!label.includes("id save") && !label.includes("save karein")) return;
-      const scope = btn.closest("form, [role='dialog'], .fixed") || document.body;
-      extractFromScope(scope);
-    };
 
-    const handleFormSubmit = (e: Event) => {
-      const form = e.target as HTMLFormElement | null;
-      if (form) extractFromScope(form);
+      if (label.includes("id save") || label.includes("save karein")) {
+        const scope = btn.closest("form, [role='dialog'], .fixed") || document.body;
+        const inputs = Array.from(scope.querySelectorAll("input")).filter(
+          (el) => !["hidden", "checkbox", "radio", "file"].includes(el.type) && getComputedStyle(el).display !== "none"
+        );
+        const textarea = Array.from(scope.querySelectorAll("textarea")).find(
+          (el) => getComputedStyle(el).display !== "none"
+        );
+        let name = "";
+        let digits = "";
+        let extraAddr = "";
+        for (const inp of inputs) {
+          const val = inp.value.trim();
+          if (!val) continue;
+          const ph = (inp.placeholder || "").toLowerCase();
+          const onlyDigits = val.replace(/\D/g, "");
+          if (
+            ph.includes("10-digit") ||
+            ph.includes("mobile") ||
+            ph.includes("phone") ||
+            ph.includes("number") ||
+            inp.type === "tel" ||
+            (onlyDigits.length >= 10 && onlyDigits.length <= 13 && !/[a-zA-Z]/.test(val))
+          ) {
+            digits = onlyDigits.slice(-10);
+          } else if (!name) {
+            name = val;
+          } else if (!extraAddr) {
+            extraAddr = val;
+          }
+        }
+        const address = (textarea ? textarea.value.trim() : "") || extraAddr || "Sardhana";
+        if (name && digits.length === 10) {
+          syncRegister(name, digits, address);
+        }
+        return;
+      }
+
+      if (
+        label.includes("place order") ||
+        label.includes("order bhejein") ||
+        label.includes("whatsapp order") ||
+        label.includes("confirm order") ||
+        label.includes("send order") ||
+        label.includes("order karein")
+      ) {
+        const scope = btn.closest("[role='dialog'], .fixed, form, section, main") || document.body;
+        const amount = extractRupeeAmount(scope.textContent || "") || extractRupeeAmount(document.body.textContent || "");
+        if (amount > 0) {
+          syncOrder(amount);
+        }
+      }
     };
 
     document.addEventListener("click", handleCaptureClick, true);
-    document.addEventListener("submit", handleFormSubmit, true);
-
     return () => {
       observer.disconnect();
       Storage.prototype.setItem = origSetItem;
+      window.fetch = origFetch;
       document.removeEventListener("click", handleCaptureClick, true);
-      document.removeEventListener("submit", handleFormSubmit, true);
     };
   }, []);
 
