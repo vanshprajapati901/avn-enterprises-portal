@@ -20,7 +20,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ec4899",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: "cover",
+  themeColor: "#070612",
 };
 
 export default function RootLayout({
@@ -29,8 +33,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="bg-[#070612] text-slate-100 antialiased">
+    <html lang="en" className="h-full bg-[#070612]">
+      <body className="min-h-[100dvh] w-full bg-[#070612] text-slate-100 antialiased overflow-x-hidden flex flex-col">
         <PwaInstallPrompt />
         {children}
       </body>

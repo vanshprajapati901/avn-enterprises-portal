@@ -771,7 +771,7 @@ export default function AVNPartnerPortal() {
 
   return (
     <div
-      className={`min-h-screen bg-slate-950 text-slate-100 font-sans ${
+      className={`min-h-[100dvh] w-full flex flex-col justify-between bg-slate-950 text-slate-100 font-sans ${
         activePartnerType ? "pb-24" : "pb-10"
       }`}
     >
@@ -856,7 +856,7 @@ export default function AVNPartnerPortal() {
       {/* ===================================================================== */}
       {profileChecked && (!partnerProfile || isEditingProfile) && (
         <div className="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-[#f8f9fc] text-[#1e1b4b] border-2 border-[#d6b382] rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl space-y-5 my-auto">
+          <div className="bg-[#f8f9fc] text-[#1e1b4b] border-2 border-[#d6b382] rounded-3xl p-5 sm:p-7 max-w-lg w-full w-full shadow-2xl space-y-5 my-auto">
             {/* Brand Header */}
             <div className="flex items-start justify-between gap-2 border-b border-[#e5cca2] pb-3.5">
               <div>
@@ -991,7 +991,7 @@ export default function AVNPartnerPortal() {
         }`}
       >
         {/* Drawer Header */}
-        <div className="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900/95">
+        <div className="px-2.5 sm:px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900/95">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-gradient-to-r from-[#ff4b4b] to-[#ff7b39] text-white font-black text-xs tracking-wide shadow-sm">
               AVN
@@ -1160,7 +1160,7 @@ export default function AVNPartnerPortal() {
       </aside>
 
       {/* Top Sticky Header with Red Boundary Pop-Up Three Lines (☰) Menu Icon */}
-      <header className="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-20 px-3 sm:px-4 py-3">
+      <header className="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-20 px-3 sm:px-2.5 sm:px-4 py-3">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
           {/* Three Lines Hamburger Button */}
           <button
@@ -1178,7 +1178,7 @@ export default function AVNPartnerPortal() {
 
           <div
             onClick={activePartnerType ? goBackToHome : undefined}
-            className={`bg-[#f8f9fc] text-[#1e1b4b] border border-purple-300/80 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 shadow-md animate-header-updown min-w-0 flex-1 ${
+            className={`bg-[#f8f9fc] text-[#1e1b4b] border border-purple-300/80 rounded-xl sm:rounded-2xl px-3 sm:px-2.5 sm:px-4 py-2 shadow-md animate-header-updown min-w-0 flex-1 ${
               activePartnerType ? "cursor-pointer" : ""
             }`}
           >
@@ -1204,10 +1204,10 @@ export default function AVNPartnerPortal() {
       {/* SCREEN 1: FIRST PAGE (Partner ID + Banner + Custom Address + Cards)   */}
       {/* ===================================================================== */}
       {activePartnerType === null ? (
-        <main className="max-w-5xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
+        <main className="max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
           {/* Active Partner ID Strip */}
           {partnerProfile && (
-            <section className="bg-[#f8f9fc] text-[#1e1b4b] border border-[#d6b382] rounded-2xl px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2.5">
+            <section className="bg-[#f8f9fc] text-[#1e1b4b] border border-[#d6b382] rounded-2xl px-2.5 sm:px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2.5">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-emerald-700 text-white px-2 py-0.5 rounded-full">
@@ -1255,12 +1255,12 @@ export default function AVNPartnerPortal() {
                 <h2 className="text-3xl sm:text-6xl font-extrabold italic tracking-tight text-red-600 leading-tight">
                   Namaste <span className="text-red-700">India</span>
                 </h2>
-                <p className="text-[11px] sm:text-sm font-semibold text-[#6b341c] max-w-md mx-auto">
+                <p className="text-[11px] sm:text-sm font-semibold text-[#6b341c] max-w-lg w-full mx-auto">
                   Party Sharty Bricks • Tub Shub • Cakes • Sundaes • Cones &amp; Kulfi Baaz
                 </p>
               </div>
 
-              <div className="relative z-10 flex items-end justify-center gap-3 sm:gap-6 bg-white/90 border border-red-900/15 px-4 sm:px-5 py-2 rounded-full shadow-md animate-plate-pulse">
+              <div className="relative z-10 flex items-end justify-center gap-3 sm:gap-6 bg-white/90 border border-red-900/15 px-2.5 sm:px-4 sm:px-5 py-2 rounded-full shadow-md animate-plate-pulse">
                 <div className="flex flex-col items-center animate-scoop-float">
                   <span className="text-xl sm:text-3xl">🍨</span>
                   <span className="text-[9px] sm:text-[10px] font-bold text-rose-700">Strawberry</span>
@@ -1350,7 +1350,7 @@ export default function AVNPartnerPortal() {
         /* ===================================================================== */
         /* SCREEN 2: DEDICATED ORDER PAGE (Retail Shop YA Mandap / Event)        */
         /* ===================================================================== */
-        <main className="max-w-5xl mx-auto px-3 sm:px-4 pt-4 sm:pt-5 space-y-4">
+        <main className="max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4 pt-4 sm:pt-5 space-y-4">
           {/* Top Navigation & Active Order Mode Bar */}
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
             <button
@@ -1544,7 +1544,7 @@ export default function AVNPartnerPortal() {
           </div>
 
           {/* Mobile-Friendly Bottom Sticky Order Bar */}
-          <div className="fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-3 sm:px-4 py-2.5 sm:py-3 z-30">
+          <div className="fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-3 sm:px-2.5 sm:px-4 py-2.5 sm:py-3 z-30">
             <div className="max-w-5xl mx-auto flex items-center justify-between gap-2.5">
               <div className="shrink-0">
                 <p className="text-[10px] sm:text-xs text-slate-400">
@@ -1556,7 +1556,7 @@ export default function AVNPartnerPortal() {
               </div>
 
               {!isEligible ? (
-                <div className="flex items-center gap-1.5 text-[11px] sm:text-sm text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 sm:px-4 py-2 rounded-xl min-w-0">
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-sm text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 sm:px-2.5 sm:px-4 py-2 rounded-xl min-w-0">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span className="leading-tight line-clamp-2">
                     Add <strong>₹{remainingForMOQ.toLocaleString()}</strong> more for delivery
@@ -1566,7 +1566,7 @@ export default function AVNPartnerPortal() {
                 <button
                   type="button"
                   onClick={() => setOrderPlaced(true)}
-                  className="shrink-0 flex items-center gap-1.5 bg-[#070612] hover:bg-[#7c2d12] text-[#fff8ef] font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl transition shadow-lg"
+                  className="shrink-0 flex items-center gap-1.5 bg-[#070612] hover:bg-[#7c2d12] text-[#fff8ef] font-bold text-xs sm:text-sm px-2.5 sm:px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl transition shadow-lg"
                 >
                   <ShoppingCart className="w-4 h-4" /> Confirm Order
                 </button>
@@ -1579,7 +1579,7 @@ export default function AVNPartnerPortal() {
       {/* Order Confirmation Modal (Shows Partner Name, Phone & Custom Address for Bill) */}
       {orderPlaced && activePartnerType && partnerProfile && (
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 sm:p-6 max-w-lg w-full w-full space-y-4">
             <div className="text-center space-y-1.5">
               <CheckCircle2 className="w-11 h-11 text-emerald-400 mx-auto" />
               <h3 className="text-lg sm:text-xl font-bold text-white">
