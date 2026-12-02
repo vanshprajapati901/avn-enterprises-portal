@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const name = String(body.name || "").trim();
-    const phone = String(body.phone || "").trim();
+    const rawPhone = String(body.phone || "").trim(); const phone = rawPhone.startsWith("+") ? "'" + rawPhone : rawPhone;
     const address = String(body.address || "").trim();
     if (!name || !phone) {
       return NextResponse.json({ ok: false, error: "Name ya phone missing hai" }, { status: 400 });
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
 
 export async function GET() {
   try {
-    const result = await sendToSheet("Test Partner (AVN)", "+91 9999999999", "Sardhana, Meerut");
+    const result = await sendToSheet("Test Partner (AVN)", "'+91 9999999999", "Sardhana, Meerut");
     return NextResponse.json({
       ...result,
       message: result.ok ? "Test row Google Sheet mein save ho gayi!" : "Webhook check karein",

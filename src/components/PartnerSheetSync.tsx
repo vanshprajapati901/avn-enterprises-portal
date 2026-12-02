@@ -30,7 +30,7 @@ async function syncPartnerToSheet(name: string, digits: string, address: string)
 
   const payload = JSON.stringify({
     name,
-    phone: "+91 " + digits,
+    phone: "'+91 " + digits,
     address: address || "Sardhana",
   });
 
