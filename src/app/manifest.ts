@@ -3,13 +3,13 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "AVN Enterprises — Namaste India Ice Cream",
-    short_name: "AVN Ice Cream",
+    short_name: "AVN Enterprises",
     description:
       "AVN Enterprises Meerut — Namaste India Ice Cream Wholesale & Bulk Event Ordering App",
     start_url: "/",
     display: "standalone",
-    background_color: "#020617",
-    theme_color: "#070612",
+    background_color: "#070612",
+    theme_color: "#ec4899",
     orientation: "portrait",
     icons: [
       {

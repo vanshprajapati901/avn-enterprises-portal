@@ -58,9 +58,7 @@ export default function PwaInstallPrompt() {
     <div className="fixed top-16 inset-x-0 z-40 px-3 pointer-events-none">
       <div className="max-w-md mx-auto bg-[#f8f9fc] text-[#1e1b4b] border-2 border-purple-300 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-2.5 pointer-events-auto">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-xl bg-gradient-to-r from-[#ff4b4b] to-[#ff7b39] text-white font-black text-xs flex items-center justify-center shrink-0">
-            AVN
-          </span>
+          <img src="/icon.svg" alt="AVN" className="w-10 h-10 rounded-xl shrink-0 shadow-sm" />
           <div className="min-w-0">
             <p className="text-xs font-black text-[#1e1b4b] truncate">
               Install AVN Enterprises App

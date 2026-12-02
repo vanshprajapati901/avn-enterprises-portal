@@ -1,12 +1,94 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#4b1e0e" />
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#e6cfa8" stroke-width="10" />
-  <circle cx="256" cy="175" r="92" fill="#fbf1df" />
-  <polygon points="224,185 288,185 256,252" fill="#d97706" />
-  <circle cx="242" cy="168" r="26" fill="#f43f5e" />
-  <circle cx="270" cy="168" r="26" fill="#fbbf24" />
-  <circle cx="256" cy="146" r="28" fill="#7c2d12" />
-  <circle cx="256" cy="115" r="8" fill="#dc2626" />
-  <text x="256" y="345" font-size="78" font-weight="900" fill="#fbf1df" text-anchor="middle" font-family="Arial, sans-serif" letter-spacing="4">AVN</text>
-  <text x="256" y="398" font-size="28" font-weight="700" fill="#fbbf24" text-anchor="middle" font-family="Arial, sans-serif" letter-spacing="3">NAMASTE INDIA</text>
+  <defs>
+    <linearGradient id="bgBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f45d79" />
+      <stop offset="35%" stop-color="#fb923c" />
+      <stop offset="72%" stop-color="#ec4899" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <radialGradient id="topRightGlow" cx="85%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#db2777" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#db2777" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bottomLeftGlow" cx="18%" cy="85%" r="55%">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#e11d48" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="glassBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28" />
+    </linearGradient>
+    <linearGradient id="coneGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f2ba68" />
+      <stop offset="55%" stop-color="#df9a47" />
+      <stop offset="100%" stop-color="#be7629" />
+    </linearGradient>
+    <linearGradient id="vanillaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffef9" />
+      <stop offset="65%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#f3d9a4" />
+    </linearGradient>
+    <linearGradient id="chocoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c472b" />
+      <stop offset="60%" stop-color="#582d16" />
+      <stop offset="100%" stop-color="#3b1b0b" />
+    </linearGradient>
+    <radialGradient id="cherryGrad" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#ff6b6b" />
+      <stop offset="45%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#7f1d1d" />
+    </radialGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#4a0e2e" flood-opacity="0.32" />
+    </filter>
+    <clipPath id="coneClip">
+      <path d="M214 198 L298 198 L263 292 C260 299 252 299 249 292 Z" />
+    </clipPath>
+  </defs>
+
+  <!-- Glossy Squircle Background -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgBase)" />
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#topRightGlow)" />
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bottomLeftGlow)" />
+  <rect x="23" y="23" width="466" height="466" rx="105" fill="none" stroke="url(#glassBevel)" stroke-width="10" />
+
+  <!-- Ice Cream Cone Group -->
+  <g filter="url(#softShadow)">
+    <!-- Waffle Cone Body -->
+    <path d="M214 198 L298 198 L263 292 C260 299 252 299 249 292 Z" fill="url(#coneGrad)" stroke="#8c4f19" stroke-width="3" />
+    <g clip-path="url(#coneClip)" stroke="#a86222" stroke-width="2.5" opacity="0.75">
+      <line x1="205" y1="205" x2="275" y2="285" />
+      <line x1="228" y1="195" x2="292" y2="268" />
+      <line x1="252" y1="195" x2="305" y2="255" />
+      <line x1="202" y1="230" x2="260" y2="296" />
+      <line x1="307" y1="205" x2="237" y2="285" />
+      <line x1="284" y1="195" x2="220" y2="268" />
+      <line x1="260" y1="195" x2="207" y2="255" />
+      <line x1="310" y1="230" x2="252" y2="296" />
+    </g>
+
+    <!-- Cone Rolled Rim -->
+    <rect x="206" y="185" width="100" height="16" rx="8" fill="#eab061" stroke="#8c4f19" stroke-width="3" />
+
+    <!-- Bottom Swirl Tier (Vanilla + Chocolate Drip) -->
+    <path d="M204 185 C196 170 208 153 230 153 L284 153 C304 153 314 170 306 185 C304 192 301 206 295 206 C289 206 289 190 282 186 L234 186 C228 192 228 210 221 210 C214 210 215 190 204 185 Z" fill="url(#vanillaGrad)" stroke="#6b3e26" stroke-width="3" />
+    <path d="M262 153 L284 153 C304 153 314 170 306 185 C304 192 301 206 295 206 C289 206 289 190 282 186 L264 186 C272 176 270 162 262 153 Z" fill="url(#chocoGrad)" />
+
+    <!-- Middle Swirl Tier (Chocolate & Vanilla Twist) -->
+    <path d="M212 155 C205 140 218 126 242 126 L276 126 C296 126 304 141 294 155 Z" fill="url(#chocoGrad)" stroke="#4a2511" stroke-width="3" />
+    <path d="M250 126 L276 126 C296 126 304 141 294 155 L266 155 C274 144 266 132 250 126 Z" fill="url(#vanillaGrad)" />
+
+    <!-- Top Swirl Peak (Creamy Vanilla Curl) -->
+    <path d="M222 128 C218 112 234 102 246 92 C252 86 253 78 249 72 C263 76 274 92 274 106 C284 111 288 121 282 128 Z" fill="url(#vanillaGrad)" stroke="#6b3e26" stroke-width="3" stroke-linejoin="round" />
+
+    <!-- Cherry & Stem -->
+    <path d="M276 92 C280 78 289 68 300 63" fill="none" stroke="#6b1414" stroke-width="4" stroke-linecap="round" />
+    <circle cx="274" cy="102" r="16" fill="url(#cherryGrad)" stroke="#6b1414" stroke-width="2.5" />
+    <ellipse cx="268" cy="96" rx="4.5" ry="2.5" transform="rotate(-30 268 96)" fill="#ffffff" opacity="0.85" />
+  </g>
+
+  <!-- Brand Typography -->
+  <text x="256" y="376" font-size="92" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" letter-spacing="3" filter="url(#softShadow)">AVN</text>
+  <text x="256" y="418" font-size="27" font-weight="800" fill="#ffffff" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" letter-spacing="5.5" opacity="0.96">ENTERPRISES</text>
 </svg>
