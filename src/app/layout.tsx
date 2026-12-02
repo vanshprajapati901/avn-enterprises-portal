@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
+import PartnerSheetSync from "@/components/PartnerSheetSync";
 
 export const metadata: Metadata = {
   title: "AVN Enterprises — Namaste India Ice Cream | Meerut",
@@ -36,6 +37,7 @@ export default function RootLayout({
     <html lang="en" className="h-full bg-[#070612]">
       <body className="min-h-[100dvh] w-full bg-[#070612] text-slate-100 antialiased overflow-x-hidden flex flex-col">
         <PwaInstallPrompt />
+        <PartnerSheetSync />
         {children}
       </body>
     </html>
