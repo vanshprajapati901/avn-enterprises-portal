@@ -9,7 +9,8 @@ async function sendToSheet(name: string, phone: string, address: string) {
     body: JSON.stringify({ name, phone, address }),
     redirect: "follow",
   });
-  return res.ok;
+  const text = await res.text();
+  return { ok: res.ok, detail: text.slice(0, 200) };
 }
 
 export async function POST(req: Request) {
@@ -19,10 +20,10 @@ export async function POST(req: Request) {
     const phone = String(body.phone || "").trim();
     const address = String(body.address || "").trim();
     if (!name || !phone) {
-      return NextResponse.json({ ok: false, error: "Missing fields" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Name ya phone missing hai" }, { status: 400 });
     }
-    const ok = await sendToSheet(name, phone, address || "Not specified");
-    return NextResponse.json({ ok });
+    const result = await sendToSheet(name, phone, address || "Sardhana");
+    return NextResponse.json(result, { status: result.ok ? 200 : 502 });
   } catch (err) {
     return NextResponse.json({ ok: false, error: String(err) }, { status: 500 });
   }
@@ -31,8 +32,11 @@ export async function POST(req: Request) {
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   if (searchParams.get("test") === "1") {
-    const ok = await sendToSheet("Test Partner (AVN)", "+91 9999999999", "Sardhana, Meerut");
-    return NextResponse.json({ ok, message: ok ? "Test row sent to Google Sheet" : "Failed" });
+    const result = await sendToSheet("Test Partner (AVN)", "+91 9999999999", "Sardhana, Meerut");
+    return NextResponse.json({
+      ...result,
+      message: result.ok ? "Test row Google Sheet mein save ho gayi!" : "Webhook error",
+    });
   }
   return NextResponse.json({ ok: true, status: "Partner sync active" });
 }

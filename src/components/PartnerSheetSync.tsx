@@ -1,6 +1,51 @@
 "use client";
 import { useEffect } from "react";
 
+let lastSignature = "";
+let lastTimestamp = 0;
+
+function showToast(text: string, isError = false) {
+  if (typeof document === "undefined") return;
+  const old = document.getElementById("avn-sheet-toast");
+  if (old) old.remove();
+  const el = document.createElement("div");
+  el.id = "avn-sheet-toast";
+  el.textContent = text;
+  el.style.cssText = `position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:700;color:#fff;background:${
+    isError ? "#dc2626" : "#16a34a"
+  };box-shadow:0 8px 24px rgba(0,0,0,0.35);pointer-events:none;white-space:nowrap;`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+async function syncPartnerToSheet(name: string, digits: string, address: string) {
+  const sig = `${name.toLowerCase()}|${digits}|${address.toLowerCase()}`;
+  const now = Date.now();
+  if (sig === lastSignature && now - lastTimestamp < 8000) return;
+  lastSignature = sig;
+  lastTimestamp = now;
+
+  try {
+    const res = await fetch("/api/save-partner", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        phone: "+91 " + digits,
+        address: address || "Sardhana",
+      }),
+      keepalive: true,
+    });
+    if (res.ok) {
+      showToast("✓ Partner ID Sheet mein save ho gayi");
+    } else {
+      showToast("⚠ Sheet sync fail hua, internet check karein", true);
+    }
+  } catch {
+    showToast("⚠ Network error: Sheet sync nahi hua", true);
+  }
+}
+
 export default function PartnerSheetSync() {
   useEffect(() => {
     const attachLogoutButton = () => {
@@ -36,20 +81,29 @@ export default function PartnerSheetSync() {
     const observer = new MutationObserver(() => attachLogoutButton());
     observer.observe(document.body, { childList: true, subtree: true });
 
-    const handleCaptureClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      const btn = target?.closest("button");
-      if (!btn) return;
+    const origSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      origSetItem.call(this, key, value);
+      try {
+        if (this === window.localStorage && typeof value === "string" && value.trim().startsWith("{")) {
+          const obj = JSON.parse(value);
+          const rawName = obj.name || obj.partnerName || obj.shopName || obj.customerName || "";
+          const rawPhone = String(obj.phone || obj.mobile || obj.partnerPhone || obj.whatsapp || obj.number || "");
+          const rawAddr = obj.address || obj.deliveryAddress || obj.partnerAddress || obj.city || "";
+          const digits = rawPhone.replace(/\D/g, "").slice(-10);
+          if (rawName && digits.length === 10) {
+            syncPartnerToSheet(String(rawName).trim(), digits, String(rawAddr || "Sardhana").trim());
+          }
+        }
+      } catch {}
+    };
 
-      const label = (btn.innerText || "").toLowerCase();
-      if (!label.includes("id save") && !label.includes("save karein")) return;
-
-      const scope = btn.closest("form, [role='dialog'], .fixed") || document.body;
+    const extractFromScope = (scope: ParentNode) => {
       const inputs = Array.from(scope.querySelectorAll("input")).filter(
-        (el) => el.offsetParent !== null && !["hidden", "checkbox", "radio", "file"].includes(el.type)
+        (el) => !["hidden", "checkbox", "radio", "file"].includes(el.type) && getComputedStyle(el).display !== "none"
       );
       const textarea = Array.from(scope.querySelectorAll("textarea")).find(
-        (el) => el.offsetParent !== null
+        (el) => getComputedStyle(el).display !== "none"
       );
 
       let name = "";
@@ -78,25 +132,34 @@ export default function PartnerSheetSync() {
       }
 
       const address = (textarea ? textarea.value.trim() : "") || extraAddr || "Sardhana";
-
       if (name && digits.length === 10) {
-        fetch("/api/save-partner", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            phone: "+91 " + digits,
-            address,
-          }),
-          keepalive: true,
-        }).catch(() => {});
+        syncPartnerToSheet(name, digits, address);
       }
     };
 
+    const handleCaptureClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest("button");
+      if (!btn) return;
+      const label = (btn.innerText || btn.textContent || "").toLowerCase();
+      if (!label.includes("id save") && !label.includes("save karein")) return;
+      const scope = btn.closest("form, [role='dialog'], .fixed") || document.body;
+      extractFromScope(scope);
+    };
+
+    const handleFormSubmit = (e: Event) => {
+      const form = e.target as HTMLFormElement | null;
+      if (form) extractFromScope(form);
+    };
+
     document.addEventListener("click", handleCaptureClick, true);
+    document.addEventListener("submit", handleFormSubmit, true);
+
     return () => {
       observer.disconnect();
+      Storage.prototype.setItem = origSetItem;
       document.removeEventListener("click", handleCaptureClick, true);
+      document.removeEventListener("submit", handleFormSubmit, true);
     };
   }, []);
 
