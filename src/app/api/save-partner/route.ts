@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 
-const WEBHOOK_URL =
-  process.env.PARTNER_SHEET_WEBHOOK_URL ||
+const FALLBACK_URL =
   "https://script.google.com/macros/s/AKfycbw0kZ1gtu-gR18v6SGYhCEXNZSEFBa4RkGC3i0EEC4ci9IsSuoDmripKFo9Ici8WQfv/exec";
 
+function getCleanWebhookUrl() {
+  const raw = process.env.PARTNER_SHEET_WEBHOOK_URL || "";
+  const match = raw.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/);
+  return match ? match[0] : FALLBACK_URL;
+}
+
 async function sendToSheet(name: string, phone: string, address: string) {
-  const res = await fetch(WEBHOOK_URL, {
+  const res = await fetch(getCleanWebhookUrl(), {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ name, phone, address }),
