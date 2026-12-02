@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 
 const WEBHOOK_URL =
-  "https://script.google.com/macros/s/AKfycbw0kZ1gtu-gR18v6SGYhCEXNZSEFBa4RkGC3i0EEC4ci9IsSuoDmripKFo9Ici8WQfv/exec";
+  "https://script.google.com/macros/s/AKfycbx8L48d_BCgRfHhC9HCEX7e6YntWHsjA2zRU52TjQDreAQiLQUbp1SDYBCPDiIhfHBT/exec";
 
 let lastRegSig = "";
 let lastRegTime = 0;
@@ -50,9 +50,17 @@ function getSavedPartner() {
 }
 
 function extractRupeeAmount(text: string): number {
-  const matches = Array.from(text.matchAll(/(?:₹|rs\.?|inr|total[^0-9]{0,12})\s*([0-9][0-9,]*(?:\.[0-9]+)?)/gi));
+  const totalRegex = /(?:grand\s*total|total\s*amount|net\s*total|payable|bill\s*amount|total)[^0-9₹]{0,15}(?:₹|rs\.?|inr)?\s*([0-9][0-9,]*(?:\.[0-9]+)?)/gi;
+  let bestTotal = 0;
+  for (const m of Array.from(text.matchAll(totalRegex))) {
+    const num = Number((m[1] || "").replace(/,/g, ""));
+    if (!isNaN(num) && num > bestTotal && num < 10000000) bestTotal = num;
+  }
+  if (bestTotal > 0) return bestTotal;
+
+  const rupeeRegex = /(?:₹|rs\.?|inr)\s*([0-9][0-9,]*(?:\.[0-9]+)?)/gi;
   let maxVal = 0;
-  for (const m of matches) {
+  for (const m of Array.from(text.matchAll(rupeeRegex))) {
     const num = Number((m[1] || "").replace(/,/g, ""));
     if (!isNaN(num) && num > maxVal && num < 10000000) maxVal = num;
   }
@@ -176,6 +184,20 @@ export default function PartnerSheetSync() {
       } catch {}
     };
 
+    const origOpen = window.open;
+    window.open = function (url?: string | URL, ...rest: unknown[]) {
+      try {
+        const urlStr = String(url || "");
+        if (urlStr.includes("wa.me") || urlStr.includes("whatsapp.com")) {
+          const parsed = new URL(urlStr);
+          const msgText = parsed.searchParams.get("text") || "";
+          const amt = extractRupeeAmount(msgText) || extractRupeeAmount(document.body.textContent || "");
+          if (amt > 0) syncOrder(amt);
+        }
+      } catch {}
+      return origOpen.apply(window, [url, ...(rest as [string?, string?])]);
+    };
+
     const origFetch = window.fetch;
     window.fetch = async function (...args: Parameters<typeof fetch>) {
       try {
@@ -189,8 +211,9 @@ export default function PartnerSheetSync() {
           init.body.trim().startsWith("{")
         ) {
           const bodyObj = JSON.parse(init.body);
-          const rawAmt =
-            Number(bodyObj.totalAmount ?? bodyObj.grandTotal ?? bodyObj.total ?? bodyObj.cartTotal ?? bodyObj.amount ?? 0);
+          const rawAmt = Number(
+            bodyObj.totalAmount ?? bodyObj.grandTotal ?? bodyObj.total ?? bodyObj.cartTotal ?? bodyObj.amount ?? 0
+          );
           let amount = !isNaN(rawAmt) && rawAmt > 0 ? rawAmt : 0;
           if (!amount && Array.isArray(bodyObj.items)) {
             amount = bodyObj.items.reduce(
@@ -217,6 +240,16 @@ export default function PartnerSheetSync() {
 
     const handleCaptureClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
+      const anchor = target?.closest("a") as HTMLAnchorElement | null;
+      if (anchor?.href && (anchor.href.includes("wa.me") || anchor.href.includes("whatsapp.com"))) {
+        try {
+          const parsed = new URL(anchor.href);
+          const msgText = parsed.searchParams.get("text") || "";
+          const amt = extractRupeeAmount(msgText) || extractRupeeAmount(document.body.textContent || "");
+          if (amt > 0) syncOrder(amt);
+        } catch {}
+      }
+
       const btn = target?.closest("button");
       if (!btn) return;
       const label = (btn.innerText || btn.textContent || "").toLowerCase();
@@ -260,12 +293,12 @@ export default function PartnerSheetSync() {
       }
 
       if (
-        label.includes("place order") ||
-        label.includes("order bhejein") ||
-        label.includes("whatsapp order") ||
-        label.includes("confirm order") ||
-        label.includes("send order") ||
-        label.includes("order karein")
+        label.includes("order") ||
+        label.includes("whatsapp") ||
+        label.includes("checkout") ||
+        label.includes("bhejein") ||
+        label.includes("confirm") ||
+        label.includes("book")
       ) {
         const scope = btn.closest("[role='dialog'], .fixed, form, section, main") || document.body;
         const amount = extractRupeeAmount(scope.textContent || "") || extractRupeeAmount(document.body.textContent || "");
@@ -279,6 +312,7 @@ export default function PartnerSheetSync() {
     return () => {
       observer.disconnect();
       Storage.prototype.setItem = origSetItem;
+      window.open = origOpen;
       window.fetch = origFetch;
       document.removeEventListener("click", handleCaptureClick, true);
     };

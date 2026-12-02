@@ -1,16 +1,10 @@
 import { NextResponse } from "next/server";
 
-const FALLBACK_URL =
-  "https://script.google.com/macros/s/AKfycbw0kZ1gtu-gR18v6SGYhCEXNZSEFBa4RkGC3i0EEC4ci9IsSuoDmripKFo9Ici8WQfv/exec";
-
-function getCleanWebhookUrl() {
-  const raw = process.env.PARTNER_SHEET_WEBHOOK_URL || "";
-  const match = raw.match(/https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/);
-  return match ? match[0] : FALLBACK_URL;
-}
+const WEBHOOK_URL =
+  "https://script.google.com/macros/s/AKfycbx8L48d_BCgRfHhC9HCEX7e6YntWHsjA2zRU52TjQDreAQiLQUbp1SDYBCPDiIhfHBT/exec";
 
 async function sendToSheet(payload: Record<string, unknown>) {
-  const res = await fetch(getCleanWebhookUrl(), {
+  const res = await fetch(WEBHOOK_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload),
@@ -47,5 +41,5 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  return NextResponse.json({ ok: true, status: "Partner & Order sync active" });
+  return NextResponse.json({ ok: true, status: "Partner & Order sync v4 active" });
 }
