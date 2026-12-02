@@ -771,7 +771,7 @@ export default function AVNPartnerPortal() {
 
   return (
     <div
-      className={`min-h-[100dvh] w-full flex flex-col justify-between bg-slate-950 text-slate-100 font-sans ${
+      className={`min-h-[100dvh] w-full flex flex-col justify-start bg-slate-950 text-slate-100 font-sans ${
         activePartnerType ? "pb-24" : "pb-10"
       }`}
     >
@@ -1204,7 +1204,7 @@ export default function AVNPartnerPortal() {
       {/* SCREEN 1: FIRST PAGE (Partner ID + Banner + Custom Address + Cards)   */}
       {/* ===================================================================== */}
       {activePartnerType === null ? (
-        <main className="max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
+        <main className="max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4  sm:  sm: flex-1 flex flex-col justify-between pt-2 pb-3 gap-2.5">
           {/* Active Partner ID Strip */}
           {partnerProfile && (
             <section className="bg-[#f8f9fc] text-[#1e1b4b] border border-[#d6b382] rounded-2xl px-2.5 sm:px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2.5">
@@ -1350,7 +1350,7 @@ export default function AVNPartnerPortal() {
         /* ===================================================================== */
         /* SCREEN 2: DEDICATED ORDER PAGE (Retail Shop YA Mandap / Event)        */
         /* ===================================================================== */
-        <main className="max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4 pt-4 sm:pt-5 space-y-4">
+        <main className="max-w-5xl mx-auto px-3 sm:px-2.5 sm:px-4  sm: flex-1 flex flex-col justify-between pt-2 pb-3 gap-2.5">
           {/* Top Navigation & Active Order Mode Bar */}
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
             <button
