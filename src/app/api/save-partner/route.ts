@@ -11,7 +11,11 @@ async function sendToSheet(payload: Record<string, unknown>) {
     redirect: "follow",
   });
   const text = await res.text();
-  return { ok: res.ok, status: res.status, detail: text.slice(0, 150) };
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { ok: res.ok, detail: text.slice(0, 150) };
+  }
 }
 
 export async function POST(req: Request) {
@@ -23,6 +27,11 @@ export async function POST(req: Request) {
     const phone = rawPhone.startsWith("+") ? "'" + rawPhone : rawPhone;
     const address = String(body.address || "").trim();
     const orderAmount = Number(body.orderAmount || body.amount || 0);
+
+    if (action === "check") {
+      const result = await sendToSheet({ action: "check", phone });
+      return NextResponse.json(result);
+    }
 
     if (!name && !phone) {
       return NextResponse.json({ ok: false, error: "Name ya phone missing hai" }, { status: 400 });
@@ -41,5 +50,5 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  return NextResponse.json({ ok: true, status: "Partner & Order sync v4 active" });
+  return NextResponse.json({ ok: true, status: "Partner & Order sync active" });
 }

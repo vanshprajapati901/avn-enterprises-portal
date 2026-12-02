@@ -4,6 +4,7 @@ import { useEffect } from "react";
 const WEBHOOK_URL =
   "https://script.google.com/macros/s/AKfycbx8L48d_BCgRfHhC9HCEX7e6YntWHsjA2zRU52TjQDreAQiLQUbp1SDYBCPDiIhfHBT/exec";
 
+const phoneOwnerCache: Record<string, string> = {};
 let lastRegSig = "";
 let lastRegTime = 0;
 let lastOrderSig = "";
@@ -18,9 +19,27 @@ function showToast(text: string, isError = false) {
   el.textContent = text;
   el.style.cssText = `position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:700;color:#fff;background:${
     isError ? "#dc2626" : "#16a34a"
-  };box-shadow:0 8px 24px rgba(0,0,0,0.35);pointer-events:none;white-space:nowrap;`;
+  };box-shadow:0 8px 24px rgba(0,0,0,0.35);pointer-events:none;max-width:92vw;text-align:center;`;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 4000);
+  setTimeout(() => el.remove(), 4500);
+}
+
+async function checkPhoneOwner(digits: string): Promise<string> {
+  if (digits.length !== 10) return "";
+  if (phoneOwnerCache[digits] !== undefined) return phoneOwnerCache[digits];
+  try {
+    const res = await fetch("/api/save-partner", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "check", phone: digits }),
+    });
+    const data = await res.json();
+    const owner = data?.exists && data?.existingName ? String(data.existingName).trim() : "";
+    phoneOwnerCache[digits] = owner;
+    return owner;
+  } catch {
+    return "";
+  }
 }
 
 function getSavedPartner() {
@@ -70,30 +89,43 @@ function extractRupeeAmount(text: string): number {
 async function sendPayload(payload: Record<string, unknown>, toastMsg: string) {
   const bodyStr = JSON.stringify(payload);
   try {
-    await fetch(WEBHOOK_URL, {
+    const res = await fetch("/api/save-partner", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: bodyStr,
+      keepalive: true,
+    });
+    const data = await res.json();
+    if (data?.duplicate && data?.existingName) {
+      showToast(`⚠ Yeh number pehle se "${data.existingName}" ke naam se registered hai`, true);
+      return;
+    }
+    showToast(toastMsg);
+  } catch {
+    fetch(WEBHOOK_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: bodyStr,
       keepalive: true,
-    });
-    showToast(toastMsg);
-  } catch {
-    fetch("/api/save-partner", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: bodyStr,
-      keepalive: true,
     }).catch(() => {});
+    showToast(toastMsg);
   }
 }
 
 async function syncRegister(name: string, digits: string, address: string) {
+  const existingOwner = await checkPhoneOwner(digits);
+  if (existingOwner && existingOwner.toLowerCase() !== name.toLowerCase()) {
+    showToast(`⚠ Yeh number pehle se "${existingOwner}" ke naam se registered hai`, true);
+    return;
+  }
+
   const sig = `${name.toLowerCase()}|${digits}|${address.toLowerCase()}`;
   const now = Date.now();
   if (sig === lastRegSig && now - lastRegTime < 8000) return;
   lastRegSig = sig;
   lastRegTime = now;
+  phoneOwnerCache[digits] = name;
 
   await sendPayload(
     {
@@ -167,6 +199,26 @@ export default function PartnerSheetSync() {
     const observer = new MutationObserver(() => attachLogoutButton());
     observer.observe(document.body, { childList: true, subtree: true });
 
+    const handlePhoneInput = (e: Event) => {
+      const inp = e.target as HTMLInputElement | null;
+      if (!inp || inp.tagName !== "INPUT") return;
+      const digits = (inp.value || "").replace(/\D/g, "").slice(-10);
+      if (digits.length === 10) {
+        checkPhoneOwner(digits).then((owner) => {
+          if (owner) {
+            const scope = inp.closest("form, [role='dialog'], .fixed") || document.body;
+            const nameInput = Array.from(scope.querySelectorAll("input")).find(
+              (el) => el !== inp && !["hidden", "checkbox", "radio", "file", "tel"].includes(el.type)
+            );
+            const typedName = (nameInput?.value || "").trim();
+            if (typedName && typedName.toLowerCase() !== owner.toLowerCase()) {
+              showToast(`⚠ Yeh number pehle se "${owner}" ke naam se registered hai`, true);
+            }
+          }
+        });
+      }
+    };
+
     const origSetItem = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key: string, value: string) {
       origSetItem.call(this, key, value);
@@ -196,46 +248,6 @@ export default function PartnerSheetSync() {
         }
       } catch {}
       return origOpen.apply(window, [url, ...(rest as [string?, string?])]);
-    };
-
-    const origFetch = window.fetch;
-    window.fetch = async function (...args: Parameters<typeof fetch>) {
-      try {
-        const reqUrl = typeof args[0] === "string" ? args[0] : (args[0] as Request)?.url || "";
-        const init = args[1];
-        if (
-          init?.method?.toUpperCase() === "POST" &&
-          !reqUrl.includes("save-partner") &&
-          !reqUrl.includes("script.google.com") &&
-          typeof init.body === "string" &&
-          init.body.trim().startsWith("{")
-        ) {
-          const bodyObj = JSON.parse(init.body);
-          const rawAmt = Number(
-            bodyObj.totalAmount ?? bodyObj.grandTotal ?? bodyObj.total ?? bodyObj.cartTotal ?? bodyObj.amount ?? 0
-          );
-          let amount = !isNaN(rawAmt) && rawAmt > 0 ? rawAmt : 0;
-          if (!amount && Array.isArray(bodyObj.items)) {
-            amount = bodyObj.items.reduce(
-              (sum: number, it: Record<string, unknown>) =>
-                sum + Number(it.price || it.rate || 0) * Number(it.qty || it.quantity || 1),
-              0
-            );
-          }
-          if (!amount && typeof bodyObj.message === "string") {
-            amount = extractRupeeAmount(bodyObj.message);
-          }
-          if (amount > 0) {
-            const pDigits = String(bodyObj.phone || bodyObj.mobile || "").replace(/\D/g, "").slice(-10);
-            syncOrder(amount, {
-              name: bodyObj.name || bodyObj.customerName,
-              digits: pDigits.length === 10 ? pDigits : undefined,
-              address: bodyObj.address || bodyObj.deliveryAddress,
-            });
-          }
-        }
-      } catch {}
-      return origFetch.apply(this, args);
     };
 
     const handleCaptureClick = (e: MouseEvent) => {
@@ -285,6 +297,14 @@ export default function PartnerSheetSync() {
             extraAddr = val;
           }
         }
+
+        if (digits.length === 10 && phoneOwnerCache[digits] && name && phoneOwnerCache[digits].toLowerCase() !== name.toLowerCase()) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showToast(`⚠ Yeh number pehle se "${phoneOwnerCache[digits]}" ke naam se registered hai`, true);
+          return;
+        }
+
         const address = (textarea ? textarea.value.trim() : "") || extraAddr || "Sardhana";
         if (name && digits.length === 10) {
           syncRegister(name, digits, address);
@@ -308,12 +328,13 @@ export default function PartnerSheetSync() {
       }
     };
 
+    document.addEventListener("input", handlePhoneInput, true);
     document.addEventListener("click", handleCaptureClick, true);
     return () => {
       observer.disconnect();
       Storage.prototype.setItem = origSetItem;
       window.open = origOpen;
-      window.fetch = origFetch;
+      document.removeEventListener("input", handlePhoneInput, true);
       document.removeEventListener("click", handleCaptureClick, true);
     };
   }, []);
